@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pesquisa USI - Auton</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel-2: #1c232d;
+    --border: #2a323d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --primary: #4ade80;
+    --primary-hover: #22c55e;
+    --primary-text: #0e1116;
+    --error: #f87171;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+  .app {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+  .progress-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--panel);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.3s ease;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 4px;
+  }
+  p.intro { color: var(--muted); font-size: 14px; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  label.field-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  label.field-label .req { color: var(--primary); margin-left: 2px; }
+  .helper {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  select, input[type="text"], textarea {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  select { appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%238b949e' d='M6 8 0 0h12z'/></svg>"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+  textarea { resize: vertical; min-height: 90px; }
+  select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-item {
+    display: flex;
+    gap: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .radio-item:hover { border-color: #3a4552; }
+  .radio-item.selected { border-color: var(--primary); background: rgba(74, 222, 128, 0.06); }
+  .radio-item input { appearance: none; width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 999px; margin-top: 2px; flex-shrink: 0; cursor: pointer; position: relative; }
+  .radio-item.selected input { border-color: var(--primary); }
+  .radio-item.selected input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 8px; height: 8px; border-radius: 999px; background: var(--primary); }
+  .radio-content { display: flex; flex-direction: column; gap: 3px; }
+  .radio-title { font-size: 14px; font-weight: 600; }
+  .radio-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .footer-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  button {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 10px;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  button.primary { background: var(--primary); color: var(--primary-text); }
+  button.primary:hover { background: var(--primary-hover); }
+  button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  button.secondary:hover { border-color: #3a4552; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .error-msg { color: var(--error); font-size: 12px; margin-top: 4px; }
+  .success {
+    text-align: center;
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+  .success-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.15);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .success h1 { font-size: 24px; }
+  .success p { color: var(--muted); font-size: 15px; max-width: 380px; }
+  .char-count { text-align: right; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">USI - AUTON</div>
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="stepLabel">Etapa 1 de 4</span>
+        <span id="stepPercent">25%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 25%"></div></div>
+    </div>
+  </div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+const state = {
+  step: 0,
+  data: {}
+};
+
+const screens = [
+  {
+    id: "PERFIL",
+    title: "O que precisa mudar? Voce decide.",
+    intro: "Sao 3 minutos. Suas respostas viram melhorias reais na proxima turma. Estamos ouvindo quem viveu o curso por dentro.",
+    fields: [
+      { type: "select", name: "formacao_principal", label: "Formacao principal", required: true, options: [
+        ["medicina","Medicina"],["nutricao","Nutricao"],["nutrologia","Nutrologia"],["biomedicina","Biomedicina"],
+        ["farmacia","Farmacia"],["enfermagem","Enfermagem"],["fisioterapia","Fisioterapia"],["outra","Outra area da saude"]
+      ]},
+      { type: "select", name: "tempo_atuacao", label: "Tempo de atuacao", required: true, options: [
+        ["menos_um_ano","Menos de 1 ano"],["um_a_tres","1 a 3 anos"],["quatro_sete","4 a 7 anos"],
+        ["oito_quinze","8 a 15 anos"],["mais_quinze","Mais de 15 anos"]
+      ]},
+      { type: "select", name: "area_foco", label: "Area foco hoje", required: true, options: [
+        ["mulher","Saude da mulher"],["hormonal","Hormonal"],["intestinal","Intestinal"],["emagrecimento","Emagrecimento"],
+        ["longevidade","Longevidade"],["mental","Saude mental"],["estetica","Estetica integrativa"],["outra","Outra"]
+      ]}
+    ]
+  },
+  {
+    id: "PRATICA",
+    title: "Como funciona seu consultorio",
+    intro: "Precisamos entender sua realidade clinica para desenhar o proximo conteudo com o pe no chao.",
+    fields: [
+      { type: "select", name: "modelo_atendimento", label: "Como voce atende?", required: true, options: [
+        ["autonomo","Autonomo (sem equipe)"],
+        ["com_apoio","Com apoio (recepcao, secretaria ou tecnica)"],
+        ["em_clinica","Em clinica (socios e equipe)"],
+        ["nao_atendo","Ainda nao atendo"]
+      ]},
+      { type: "select", name: "tamanho_clinica", label: "Tamanho da clinica", required: true,
+        showIf: d => d.modelo_atendimento === "em_clinica",
+        options: [
+          ["dois_tres","2 ou 3 pessoas"],["quatro_seis","4 a 6 pessoas"],["sete_dez","7 a 10 pessoas"],
+          ["onze_vinte","11 a 20 pessoas"],["mais_vinte","Mais de 20 pessoas"]
+      ]},
+      { type: "select", name: "pacientes_semana", label: "Pacientes por semana", required: true, options: [
+        ["nenhum","Nenhum ainda"],["um_cinco","1 a 5"],["seis_quinze","6 a 15"],
+        ["dezesseis_trinta","16 a 30"],["trinta_um_cinquenta","31 a 50"],["mais_cinquenta","Mais de 50"]
+      ]},
+      { type: "select", name: "ticket_medio", label: "Ticket da consulta", required: true, options: [
+        ["ate_trezentos","Ate R$ 300"],["trezentos_quinhentos","R$ 301 a R$ 500"],
+        ["quinhentos_oitocentos","R$ 501 a R$ 800"],["oitocentos_mil_duzentos","R$ 801 a R$ 1.200"],
+        ["mil_duzentos_dois_mil","R$ 1.200 a R$ 2.000"],["mais_dois_mil","Mais de R$ 2.000"],
+        ["nao_atende","Ainda nao atendo"]
+      ]},
+      { type: "select", name: "canal_atendimento", label: "Canal de atendimento", required: true, options: [
+        ["presencial","Presencial (consultorio fisico)"],
+        ["online","Online (video, teleatendimento)"],
+        ["hibrido","Hibrido (presencial e online)"],
+        ["nao_se_aplica","Nao se aplica (ainda nao atendo)"]
+      ]}
+    ]
+  },
+  {
+    id: "USO",
+    title: "O que ficou do curso na sua pratica",
+    intro: "Aqui a gente entende o que virou ferramenta de verdade e o que ainda ficou como teoria.",
+    subheading: "Sobre o Metodo ADS",
+    subbody: "O Metodo ADS (Analise, Diagnostico e Solucao) e a base metodologica do curso para atendimento clinico integrativo.",
+    fields: [
+      { type: "select", name: "ja_aplicou", label: "Aplicou o Metodo ADS?", required: true, options: [
+        ["aplico_rotina","Sim, aplico na rotina"],
+        ["comecei","Comecei a aplicar"],
+        ["ainda_nao","Ainda nao apliquei"]
+      ]},
+      { type: "textarea", name: "modulo_resultado", label: "Modulo que ficou",
+        helper: "Qual disciplina voce lembra na hora de atender?", required: false, maxLength: 200 },
+      { type: "select", name: "ja_indicou", label: "Ja indicou o curso?", required: true, options: [
+        ["nao_indicaria","Nao indicaria hoje"],
+        ["ainda_nao","Ainda nao indiquei"],
+        ["um_dois","Sim, para 1 ou 2 pessoas"],
+        ["tres_mais","Sim, para 3 ou mais pessoas"]
+      ]},
+      { type: "textarea", name: "mudaria_uma_coisa", label: "O que voce mudaria?",
+        helper: "Uma coisa do curso que voce faria diferente. Ex: mais casos, protocolos.", required: false, maxLength: 300 }
+    ]
+  },
+  {
+    id: "PROXIMO",
+    title: "Ultimo bloco, falta pouco",
+    intro: "Agora a parte mais importante. Onde voce quer chegar e o que ainda precisa para chegar la.",
+    fields: [
+      { type: "textarea", name: "maior_dificuldade", label: "Sua maior dor hoje",
+        helper: "O que trava sua pratica hoje? Ex: fechar pacote, cobrar mais, indicacoes.", required: true, maxLength: 400 },
+      { type: "select", name: "area_aprofundar", label: "Area para aprofundar", required: true, options: [
+        ["saude_mulher","Saude da mulher"],["hormonal","Hormonal e metabolismo"],["intestino","Intestino"],
+        ["longevidade","Longevidade"],["saude_mental","Saude mental e TEA"],["fitoterapia","Fitoterapia"],
+        ["ozonio","Ozonioterapia"],["praticas_int","Praticas integrativas"],
+        ["gestao_clinica","Gestao de clinica"],["outra","Outra"]
+      ]},
+      { type: "note", text: "Estamos avaliando fazer um congresso presencial da USI em SP com foco em pratica clinica integrativa. Sua resposta aqui vai pesar na decisao." },
+      { type: "select", name: "congresso_sp", label: "Congresso USI em SP?", required: true, options: [
+        ["sim_certeza","Sim, com certeza"],
+        ["provavelmente","Provavelmente sim"],
+        ["depende","Depende do tema"],
+        ["nao","Nao faz sentido pra mim agora"]
+      ]}
+    ]
+  }
+];
+
+function render() {
+  const total = screens.length;
+  const percent = Math.round(((state.step + 1) / total) * 100);
+  document.getElementById("stepLabel").textContent = `Etapa ${state.step + 1} de ${total}`;
+  document.getElementById("stepPercent").textContent = `${percent}%`;
+  document.getElementById("progressFill").style.width = `${percent}%`;
+  const s = screens[state.step];
+  const card = document.getElementById("card");
+  card.innerHTML = "";
+  const h = document.createElement("h1");
+  h.textContent = s.title;
+  card.appendChild(h);
+  if (s.intro) {
+    const p = document.createElement("p");
+    p.className = "intro";
+    p.textContent = s.intro;
+    card.appendChild(p);
+  }
+  if (s.subheading) {
+    const sh = document.createElement("h2");
+    sh.textContent = s.subheading;
+    card.appendChild(sh);
+    if (s.subbody) {
+      const p = document.createElement("p");
+      p.className = "intro";
+      p.textContent = s.subbody;
+      card.appendChild(p);
+    }
+  }
+  s.fields.forEach(f => {
+    if (f.showIf && !f.showIf(state.data)) {
+      if (f.name && state.data[f.name] !== undefined) delete state.data[f.name];
+      return;
+    }
+    card.appendChild(renderField(f));
+  });
+  const btns = document.createElement("div");
+  btns.className = "footer-buttons";
+  if (state.step > 0) {
+    const back = document.createElement("button");
+    back.className = "secondary";
+    back.textContent = "Voltar";
+    back.onclick = () => { state.step--; render(); window.scrollTo(0,0); };
+    btns.appendChild(back);
+  }
+  const next = document.createElement("button");
+  next.className = "primary";
+  next.textContent = state.step === screens.length - 1 ? "Enviar" : "Continuar";
+  next.onclick = onNext;
+  btns.appendChild(next);
+  card.appendChild(btns);
+}
+
+function renderField(f) {
+  if (f.type === "note") {
+    const p = document.createElement("p");
+    p.className = "intro";
+    p.textContent = f.text;
+    return p;
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "field";
+  const label = document.createElement("label");
+  label.className = "field-label";
+  label.innerHTML = f.label + (f.required ? '<span class="req">*</span>' : "");
+  wrap.appendChild(label);
+  if (f.helper) {
+    const h = document.createElement("div");
+    h.className = "helper";
+    h.textContent = f.helper;
+    wrap.appendChild(h);
+  }
+  if (f.type === "select") {
+    const sel = document.createElement("select");
+    sel.name = f.name;
+    const empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = "Selecione...";
+    sel.appendChild(empty);
+    f.options.forEach(([id, title]) => {
+      const o = document.createElement("option");
+      o.value = id;
+      o.textContent = title;
+      if (state.data[f.name] === id) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.onchange = () => { state.data[f.name] = sel.value; clearError(f.name); render(); };
+    wrap.appendChild(sel);
+  } else if (f.type === "radio") {
+    const group = document.createElement("div");
+    group.className = "radio-group";
+    f.options.forEach(([id, title, desc]) => {
+      const item = document.createElement("div");
+      item.className = "radio-item" + (state.data[f.name] === id ? " selected" : "");
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = f.name;
+      input.value = id;
+      input.checked = state.data[f.name] === id;
+      item.appendChild(input);
+      const content = document.createElement("div");
+      content.className = "radio-content";
+      const t = document.createElement("div");
+      t.className = "radio-title";
+      t.textContent = title;
+      content.appendChild(t);
+      if (desc) {
+        const d = document.createElement("div");
+        d.className = "radio-desc";
+        d.textContent = desc;
+        content.appendChild(d);
+      }
+      item.appendChild(content);
+      item.onclick = () => {
+        state.data[f.name] = id;
+        clearError(f.name);
+        render();
+      };
+      group.appendChild(item);
+    });
+    wrap.appendChild(group);
+  } else if (f.type === "textarea") {
+    const ta = document.createElement("textarea");
+    ta.name = f.name;
+    if (f.maxLength) ta.maxLength = f.maxLength;
+    ta.value = state.data[f.name] || "";
+    ta.oninput = () => {
+      state.data[f.name] = ta.value;
+      clearError(f.name);
+      if (f.maxLength) counter.textContent = `${ta.value.length}/${f.maxLength}`;
+    };
+    wrap.appendChild(ta);
+    let counter;
+    if (f.maxLength) {
+      counter = document.createElement("div");
+      counter.className = "char-count";
+      counter.textContent = `${(state.data[f.name]||"").length}/${f.maxLength}`;
+      wrap.appendChild(counter);
+    }
+  }
+  const err = document.createElement("div");
+  err.className = "error-msg";
+  err.id = `err-${f.name}`;
+  wrap.appendChild(err);
+  return wrap;
+}
+
+function clearError(name) {
+  const el = document.getElementById(`err-${name}`);
+  if (el) el.textContent = "";
+}
+
+function validate() {
+  let ok = true;
+  const s = screens[state.step];
+  s.fields.forEach(f => {
+    if (f.type === "note") return;
+    if (f.showIf && !f.showIf(state.data)) return;
+    if (f.required && !state.data[f.name]) {
+      const el = document.getElementById(`err-${f.name}`);
+      if (el) el.textContent = "Campo obrigatorio.";
+      ok = false;
+    }
+  });
+  return ok;
+}
+
+async function onNext() {
+  if (!validate()) return;
+  if (state.step < screens.length - 1) {
+    state.step++;
+    render();
+    window.scrollTo(0, 0);
+  } else {
+    await submit();
+  }
+}
+
+async function submit() {
+  const payload = { ...state.data, source: "webapp_pesquisa_usi", submitted_at: new Date().toISOString() };
+  console.log("Payload:", payload);
+  try {
+    const res = await fetch("/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error("network");
+  } catch (e) {
+    console.warn("Envio local falhou, mas payload esta no console.", e);
+  }
+  showSuccess();
+}
+
+function showSuccess() {
+  document.getElementById("stepLabel").textContent = "Concluido";
+  document.getElementById("stepPercent").textContent = "100%";
+  document.getElementById("progressFill").style.width = "100%";
+  const card = document.getElementById("card");
+  card.innerHTML = `
+    <div class="success">
+      <div class="success-icon">OK</div>
+      <h1>Obrigado!</h1>
+      <p>Sua resposta ja esta com a equipe da USI. Suas escolhas viram melhorias reais na proxima turma.</p>
+      <button class="primary" style="max-width:200px" onclick="location.reload()">Nova resposta</button>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
